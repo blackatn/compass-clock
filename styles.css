@@ -1,0 +1,540 @@
+:root {
+  color-scheme: dark;
+  --widget-alpha: 0.78;
+  --bg: rgba(7, 8, 13, calc(0.36 + (var(--widget-alpha) * 0.64)));
+  --panel: rgba(10, 13, 20, 0.58);
+  --text: #ecf7ff;
+  --muted: #9ab8c4;
+  --cyan: #82f7ff;
+  --green: #8cffc1;
+  --gold: #ffd36a;
+  --red: #ff8a8a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  font-family: "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+  user-select: none;
+}
+
+body {
+  display: grid;
+  place-items: center;
+}
+
+.widget {
+  position: relative;
+  width: min(100vw, 100vh);
+  height: min(100vw, 100vh);
+  min-width: 260px;
+  min-height: 260px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(130, 247, 255, calc(0.06 + (var(--widget-alpha) * 0.10))), transparent 37%),
+    radial-gradient(circle at 50% 50%, rgba(255, 211, 106, calc(0.03 + (var(--widget-alpha) * 0.08))), transparent 64%),
+    var(--bg);
+  filter: drop-shadow(0 16px 34px rgba(0, 0, 0, 0.34));
+}
+
+.drag-region {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.window-actions {
+  position: absolute;
+  z-index: 30;
+  top: 16px;
+  right: 22px;
+  display: flex;
+  gap: 8px;
+}
+
+.icon-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid rgba(236, 247, 255, 0.18);
+  border-radius: 50%;
+  color: rgba(236, 247, 255, 0.82);
+  background: rgba(0, 0, 0, 0.22);
+  font: 600 14px/1 "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.icon-button:hover,
+.icon-button:focus-visible {
+  color: #ffffff;
+  border-color: rgba(130, 247, 255, 0.58);
+  background: rgba(130, 247, 255, 0.16);
+  outline: none;
+}
+
+.settings-panel {
+  position: absolute;
+  z-index: 25;
+  top: 46px;
+  right: 22px;
+  width: 188px;
+  max-height: min(72vh, 390px);
+  padding: 12px;
+  display: grid;
+  gap: 10px;
+  overflow-y: auto;
+  border: 1px solid rgba(236, 247, 255, 0.18);
+  border-radius: 8px;
+  color: var(--text);
+  background: rgba(7, 10, 15, 0.78);
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-8px);
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.settings-panel.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.settings-panel label {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+}
+
+.settings-panel input[type="text"],
+.settings-panel select {
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid rgba(236, 247, 255, 0.2);
+  border-radius: 6px;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+  font: 12px/1 "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+  outline: none;
+}
+
+.settings-panel input[type="text"]:focus,
+.settings-panel select:focus {
+  border-color: rgba(130, 247, 255, 0.68);
+}
+
+.settings-panel input[type="range"] {
+  width: 100%;
+  accent-color: var(--cyan);
+}
+
+.toggle-row {
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.toggle-row input {
+  accent-color: var(--cyan);
+}
+
+.clock {
+  position: absolute;
+  inset: 6.5%;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid rgba(130, 247, 255, 0.2);
+  box-shadow:
+    inset 0 0 22px rgba(130, 247, 255, 0.13),
+    inset 0 0 70px rgba(0, 0, 0, 0.38);
+  pointer-events: auto;
+}
+
+.halo {
+  position: absolute;
+  inset: 3.5%;
+  border-radius: 50%;
+  border: 1px solid rgba(130, 247, 255, 0.18);
+  box-shadow:
+    0 0 0 1px rgba(255, 211, 106, 0.07),
+    0 0 24px rgba(130, 247, 255, 0.16);
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform-origin: 50% 50%;
+  transition: opacity 180ms ease;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.ring li {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 60px;
+  height: 16px;
+  margin-left: -30px;
+  margin-top: -8px;
+  color: rgba(236, 247, 255, 0.58);
+  font-size: 9px;
+  line-height: 16px;
+  text-align: center;
+  white-space: nowrap;
+  transform-origin: 50% 50%;
+}
+
+.ring li.active {
+  z-index: 6;
+}
+
+.seconds li {
+  color: rgba(130, 247, 255, 0.52);
+}
+
+.minutes li {
+  color: rgba(140, 255, 193, 0.56);
+  font-size: 8.8px;
+}
+
+.hours li {
+  color: rgba(255, 211, 106, 0.76);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.culture,
+.solar,
+.month,
+.year,
+.date,
+.hours,
+.minutes,
+.seconds {
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+
+.culture.is-hidden,
+.solar.is-hidden,
+.month.is-hidden,
+.year.is-hidden,
+.date.is-hidden,
+.hours.is-hidden,
+.minutes.is-hidden,
+.seconds.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.culture li {
+  width: 46px;
+  height: 17px;
+  margin-left: -23px;
+  margin-top: -8.5px;
+  border: 1px solid rgba(255, 211, 106, 0.32);
+  border-radius: 999px;
+  color: rgba(255, 226, 150, 0.92);
+  background: rgba(255, 211, 106, 0.08);
+  box-shadow: 0 0 14px rgba(255, 211, 106, 0.12);
+  font-size: 8.6px;
+  font-weight: 700;
+  line-height: 15px;
+}
+
+.solar {
+  z-index: 4;
+  pointer-events: auto;
+}
+
+.solar li {
+  width: 34px;
+  height: 16px;
+  margin-left: -17px;
+  margin-top: -8px;
+  color: rgba(255, 142, 142, 0.72);
+  font-size: 8.2px;
+  font-weight: 700;
+  line-height: 16px;
+  cursor: default;
+  border-radius: 999px;
+}
+
+.solar li:hover {
+  color: #ffffff;
+  background: rgba(255, 138, 138, 0.16);
+  box-shadow: 0 0 14px rgba(255, 138, 138, 0.24);
+  text-shadow:
+    0 0 8px rgba(255, 138, 138, 0.9),
+    0 0 18px rgba(255, 138, 138, 0.58);
+}
+
+.month li {
+  color: rgba(255, 226, 150, 0.74);
+  font-size: 8.5px;
+  font-weight: 700;
+}
+
+.year li {
+  color: rgba(236, 247, 255, 0.72);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.date li {
+  color: rgba(255, 138, 138, 0.66);
+  font-size: 7.8px;
+}
+
+.ring li.active {
+  color: #ffffff;
+  text-shadow:
+    0 0 8px currentColor,
+    0 0 18px currentColor;
+}
+
+.indicator {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 50%;
+  width: 48vmin;
+  height: clamp(18px, 2.7vmin, 28px);
+  margin-top: calc(clamp(18px, 2.7vmin, 28px) / -2);
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(130, 247, 255, 0), rgba(130, 247, 255, 0.2) 14%, rgba(130, 247, 255, 0.5));
+  box-shadow: 0 0 28px rgba(130, 247, 255, 0.38);
+  pointer-events: none;
+}
+
+.center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 10;
+  width: clamp(92px, 24vmin, 26%);
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  gap: clamp(3px, 0.85vmin, 9px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  color: var(--text);
+  text-align: center;
+  background:
+    radial-gradient(circle, rgba(14, 22, 31, calc(0.72 + (var(--widget-alpha) * 0.28))), rgba(8, 11, 17, calc(0.68 + (var(--widget-alpha) * 0.32))));
+  border: 1px solid rgba(236, 247, 255, 0.18);
+  box-shadow:
+    0 0 0 1px rgba(130, 247, 255, 0.08),
+    0 0 30px rgba(0, 0, 0, 0.42),
+    inset 0 0 20px rgba(130, 247, 255, 0.08);
+  opacity: 1;
+  transition: opacity 160ms ease;
+  pointer-events: auto;
+}
+
+.center.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.center.solar-mode {
+  gap: clamp(2px, 0.55vmin, 7px);
+}
+
+.center.has-almanac {
+  place-content: start center;
+  gap: clamp(1px, 0.34vmin, 4px);
+  padding-top: clamp(22px, 5.2vmin, 42px);
+}
+
+.user-name {
+  min-height: clamp(12px, 2.35vmin, 24px);
+  color: rgba(255, 211, 106, 0.92);
+  font-size: clamp(9px, 1.65vmin, 18px);
+  line-height: 1.2;
+}
+
+.digital-time {
+  font-size: clamp(8px, 1.45vmin, 16px);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.center.solar-mode .digital-time {
+  color: rgba(255, 226, 150, 0.98);
+  font-size: clamp(18px, 4vmin, 42px);
+}
+
+.date-label,
+.week-label,
+.user-note {
+  color: var(--muted);
+  font-size: clamp(8px, 1.45vmin, 16px);
+  line-height: 1.2;
+}
+
+.user-note {
+  max-width: 78%;
+  min-height: clamp(11px, 2.2vmin, 22px);
+  justify-self: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.center.has-almanac .week-label,
+.center.has-almanac .user-note {
+  max-width: 90%;
+  justify-self: center;
+  overflow: hidden;
+  font-size: clamp(7px, 1.16vmin, 13px);
+  line-height: 1.16;
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.center.has-almanac .week-label {
+  color: rgba(255, 97, 142, 0.92);
+}
+
+.center.has-almanac .user-note {
+  color: rgba(220, 225, 232, 0.82);
+}
+
+.fortune-button {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: clamp(48px, 10vmin, 74px);
+  height: clamp(48px, 10vmin, 74px);
+  padding: 0;
+  border: 1px solid rgba(255, 236, 236, 0.58);
+  border-radius: 50%;
+  color: #ffffff;
+  background: radial-gradient(circle at 36% 28%, #ff8f8f, #d9253a 58%, #8f0f20);
+  box-shadow:
+    0 0 18px rgba(255, 69, 93, 0.48),
+    inset 0 1px 8px rgba(255, 255, 255, 0.22);
+  font: 700 clamp(9px, 1.3vmin, 12px)/1.15 "Microsoft YaHei", "Segoe UI", Arial, sans-serif;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.86);
+  transition: opacity 140ms ease, transform 140ms ease;
+  pointer-events: none;
+}
+
+.center.show-fortune-button .fortune-button {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+
+.fortune-button:hover,
+.fortune-button:focus-visible {
+  filter: brightness(1.08);
+  outline: none;
+}
+
+.fortune-button:disabled {
+  cursor: wait;
+}
+
+.center.show-fortune-button .fortune-button:disabled {
+  opacity: 0.62;
+}
+
+.center.fortune-mode {
+  place-content: center;
+  gap: clamp(1px, 0.38vmin, 5px);
+}
+
+.center.fortune-mode .digital-time,
+.center.fortune-mode .date-label,
+.center.fortune-mode .week-label,
+.center.fortune-mode .user-note {
+  max-width: 86%;
+  justify-self: center;
+  overflow: hidden;
+  display: -webkit-box;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.center.fortune-mode .digital-time {
+  color: rgba(255, 226, 150, 0.96);
+  font-size: clamp(7px, 1.16vmin, 13px);
+}
+
+.center.fortune-mode .date-label,
+.center.fortune-mode .week-label,
+.center.fortune-mode .user-note {
+  font-size: clamp(7px, 1.08vmin, 12px);
+  line-height: 1.16;
+}
+
+.center.fortune-mode .week-label {
+  color: rgba(255, 138, 138, 0.92);
+}
+
+.center.solar-mode .user-note {
+  max-width: 84%;
+  min-height: auto;
+  display: -webkit-box;
+  overflow: hidden;
+  text-overflow: clip;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+@media (max-width: 310px), (max-height: 310px) {
+  .ring li {
+    width: 58px;
+    margin-left: -29px;
+    font-size: 9px;
+  }
+
+  .minutes li,
+  .hours li {
+    font-size: 10px;
+  }
+
+  .window-actions {
+    top: 12px;
+    right: 18px;
+  }
+
+  .settings-panel {
+    top: 42px;
+    right: 16px;
+    width: 176px;
+  }
+
+  .date-label,
+  .week-label,
+  .user-note {
+    font-size: 10px;
+  }
+}

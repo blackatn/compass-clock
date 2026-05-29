@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>罗盘时钟挂件</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="widget" aria-label="罗盘时钟">
+    <div class="drag-region" title="按住拖动"></div>
+    <div class="window-actions">
+      <button id="settingsButton" class="icon-button" type="button" aria-label="设置" title="设置">⚙</button>
+      <button id="minimizeButton" class="icon-button" type="button" aria-label="最小化" title="最小化">-</button>
+      <button id="closeButton" class="icon-button" type="button" aria-label="退出" title="退出">x</button>
+    </div>
+
+    <form id="settingsPanel" class="settings-panel" aria-label="设置面板">
+      <label>
+        <span>名称</span>
+        <input id="nameInput" type="text" maxlength="10" autocomplete="off" placeholder="我的时钟">
+      </label>
+      <label>
+        <span>备注</span>
+        <input id="noteInput" type="text" maxlength="18" autocomplete="off" placeholder="今天也要准时">
+      </label>
+      <label>
+        <span>透明度</span>
+        <input id="opacityInput" type="range" min="30" max="100" step="1">
+      </label>
+      <label>
+        <span>历法</span>
+        <select id="calendarInput">
+          <option value="lunar">农历</option>
+          <option value="solar">公历</option>
+        </select>
+      </label>
+      <label class="toggle-row">
+        <span>秒钟圈</span>
+        <input id="secondsInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>分钟圈</span>
+        <input id="minutesInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>小时圈</span>
+        <input id="hoursInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>窗口置顶</span>
+        <input id="topInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>12小时制</span>
+        <input id="hourModeInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>五行八卦圈</span>
+        <input id="cultureInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>二十四节气圈</span>
+        <input id="solarInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>月份圈</span>
+        <input id="monthInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>日期圈</span>
+        <input id="dateInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>年份圈</span>
+        <input id="yearInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>中间信息圈</span>
+        <input id="centerInput" type="checkbox">
+      </label>
+      <label class="toggle-row">
+        <span>今日宜忌</span>
+        <input id="almanacInput" type="checkbox">
+      </label>
+    </form>
+
+    <section class="clock" aria-live="polite">
+      <div class="halo"></div>
+      <ul id="secondsRing" class="ring seconds" aria-hidden="true"></ul>
+      <ul id="minutesRing" class="ring minutes" aria-hidden="true"></ul>
+      <ul id="cultureRing" class="ring culture" aria-hidden="true"></ul>
+      <ul id="solarRing" class="ring solar" aria-hidden="true"></ul>
+      <ul id="monthRing" class="ring month" aria-hidden="true"></ul>
+      <ul id="hoursRing" class="ring hours" aria-hidden="true"></ul>
+      <ul id="dateRing" class="ring date" aria-hidden="true"></ul>
+      <ul id="yearRing" class="ring year" aria-hidden="true"></ul>
+      <div class="indicator"></div>
+
+      <div id="centerPanel" class="center">
+        <div id="userName" class="user-name"></div>
+        <div id="digitalTime" class="digital-time">00:00:00</div>
+        <div id="dateLabel" class="date-label">0000年00月00日</div>
+        <div id="weekLabel" class="week-label">星期一</div>
+        <div id="userNote" class="user-note"></div>
+        <button id="fortuneButton" class="fortune-button" type="button">今日运势</button>
+      </div>
+    </section>
+  </main>
+  <script src="renderer.js"></script>
+</body>
+</html>
